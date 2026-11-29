@@ -1,23 +1,34 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const favoriteSlice = createSlice({
-    name: "favorite",
-    initialState: {
-        name : "SC"
+  name: "favorite",
+  initialState: {
+    items: [],
+  },
+  reducers: {
+    toggleFavorites(state, action) {
+      const event = action.payload;
+      const isEventExisted = state.items.find(
+        (e) => (e.id || e._id) === (event.id || event._id),
+      );
+      if (isEventExisted) {
+        // remove
+        state.items = state.items.filter(
+          (e) => (e.id || e._id) !== (event.id || event._id),
+        );
+      } else {
+        state.items.push(event);
+      }
+      //   console.log(isEventExisted);
     },
-    reducers : {
-        toggleFavorites(state) {
+    removeFavorites(state) {},
+    clearFavorites(state) {
+      state.items = []
+    },
+  },
+});
 
-        },
-        removeFavorites(state) {
+export const { toggleFavorites, removeFavorites, clearFavorites } =
+  favoriteSlice.actions;
 
-        },
-        clearFavorites(state) {
-
-        },
-    }
-})
-
-export const { toggleFavorites, removeFavorites, clearFavorites } = favoriteSlice.actions
-
-export default favoriteSlice.reducer
+export default favoriteSlice.reducer;

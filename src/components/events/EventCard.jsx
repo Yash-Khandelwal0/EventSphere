@@ -3,16 +3,17 @@ import { toggleFavorites } from "@/store/slices/favoriteSlice";
 import { Bookmark, Calendar } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
+import { toast } from "sonner";
 
-// export function handleFavorite(e, event, dispatch, isFavorite) {
-//   e.preventDefault();
-//   dispatch(toggleFavorite(event));
-//   if (isFavorite) {
-//     toast.info(`Removed "${event?.title}" from saved events`);
-//   } else {
-//     toast.success(`Saved "${event?.title}" to your collection!`);
-//   }
-// }
+export function handleFavorite(e, event, dispatch, isFavorite) {
+  e.preventDefault();
+  dispatch(toggleFavorites(event));
+  if(!isFavorite) {
+    toast.success(`Saved ${event.title} to your collection`)
+  } else {
+    toast.info(`Removed ${event.title} from your collection`)
+  }
+}
 
 export default function EventCard({ event }) {
   const {
@@ -29,14 +30,9 @@ export default function EventCard({ event }) {
   } = event;
 
   const dispatch = useDispatch();
-  const favorite = useSelector((state) => state.favorites)
-  console.log(favorite)
-
-  // const isFavorite = useSelector((state) =>
-  //   state.favorites.items.some(
-  //     (e) => (e.id || e._id) === (event.id || event._id),
-  //   ),
-  // );
+  const isFavorite = useSelector((state) => state.favorites.items.find(
+      (e) => (e.id || e._id) === (event.id || event._id),
+    ));
 
   return (
     <Link
@@ -57,14 +53,15 @@ export default function EventCard({ event }) {
             </span>
 
             <button
-              onClick={(e) => {
-                e.preventDefault()
-                dispatch(toggleFavorites())
-              }}
+              onClick={(e) => handleFavorite(e, event, dispatch, isFavorite)}
               type="button"
               className="pointer-events-auto w-8 h-8 rounded-full bg-white/90 backdrop-blur-md shadow-sm border border-black/5 flex items-center justify-center hover:bg-white hover:scale-110 active:scale-95 transition-all text-stone-700 hover:text-stone-900 cursor-pointer text-xs"
             >
-              <Bookmark className="w-4 h-4"/>
+              <Bookmark className={`w-4 h-4 transition-colors ${
+                  isFavorite
+                    ? "fill-[#E65100] text-[#E65100]"
+                    : "text-stone-600"
+                }`}/>
             </button>
           </div>
         </div>
