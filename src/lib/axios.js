@@ -13,7 +13,7 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
     (res) => {
-        return res.data.data
+        return res.data
     }, 
     (err) => {}
 )
