@@ -6,15 +6,18 @@ const filterSlice = createSlice({
     search: "",
     category: "",
     format: "",
-    Admission: "",
+    entry: "",
   },
   reducers: {
     setFormat(state, action) {
         state.format = action.payload
-    }
+    },
+    setEntry(state, action) {
+      state.entry = action.payload
+    },
   },
 });
 
-export const {setFormat} = filterSlice.actions;
+export const {setFormat, setEntry} = filterSlice.actions;
 
 export default filterSlice.reducer;

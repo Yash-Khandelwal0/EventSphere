@@ -2,7 +2,7 @@ import Skeleton from "@/components/common/Skeleton";
 import EventCard from "@/components/events/EventCard";
 import EventFilterBar from "@/components/events/EventFilterBar";
 import api from "@/lib/axios";
-import { setFormat } from "@/store/slices/filterSlice";
+import { setEntry, setFormat } from "@/store/slices/filterSlice";
 import { useRef } from "react";
 import { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
@@ -25,56 +25,89 @@ export default function ExplorePage() {
   const dispatch = useDispatch();
   const activeRequestId = useRef(0);
 
-  async function fetchEvents(page = 1, append = false) {
-    const thisRequestId = ++activeRequestId.current;
-    if (page === 1) {
-      setIsLoading(true);
-    } else {
-      setIsMoreLoading(true);
-    }
+  
+async function fetchEvents(page = 1, append = false) {
+  const thisRequestId = ++activeRequestId.current;
 
-    const params = new URLSearchParams();
-    params.set("page" , page)
-    if(filter.format) {
-      params.set("format" , filter.format)
-    }
-
-    try {
-      let { data: events, pagination } = await api.get(
-        `/api/events?page=${params.toString()}`,
-      );
-
-      if(thisRequestId !== activeRequestId.current) {
-        return;
-      }
-      
-      if (append) {
-        setEvents((prev) => [...prev, ...events]);
-      } else {
-        setEvents(events);
-      }
-
-      setPagination(pagination);
-    } catch (error) {
-      console.log(error);
-    }
-    setIsLoading(false);
-    setIsMoreLoading(false);
+  if (page === 1) {
+    setIsLoading(true);
+  } else {
+    setIsMoreLoading(true);
   }
+
+  const params = new URLSearchParams();
+
+  params.set("page", String(page));
+
+  if (filter.format) {
+    params.set("format", filter.format);
+  }
+
+  if (filter.entry !== "" && filter.entry !== null && filter.entry !== undefined) {
+    params.set("entry", String(filter.entry));
+  }
+
+  try {
+  const response = await api.get(
+    `/api/events?${params.toString()}`
+  );
+
+  console.log("FULL API RESPONSE:", response);
+  console.log("RESPONSE DATA:", response.data);
+
+  if (thisRequestId !== activeRequestId.current) {
+    return;
+  }
+
+  const { data: eventData, pagination } = response;
+
+  console.log("EVENT DATA:", eventData);
+  console.log("PAGINATION:", pagination);
+
+  if (append) {
+    setEvents((prev) => [...prev, ...eventData]);
+  } else {
+    setEvents(eventData);
+  }
+
+  setPagination(pagination);
+} catch (error) {
+  console.log(error);
+} finally {
+    if (thisRequestId === activeRequestId.current) {
+      setIsLoading(false);
+      setIsMoreLoading(false);
+    }
+  }
+}
+
+
+  // useEffect(() => {
+  //   console.log("Entry filter:", filter.entry);
+  //   console.log("Entry type:", typeof filter.entry);
+  // }, [filter.entry]);
 
   useEffect(() => {
     const urlFormat = searchParams.get("format");
+    const urlEntry = searchParams.get("entry");
 
     if (urlFormat) {
       dispatch(setFormat(urlFormat));
     } else {
-      dispatch(setFormat());
+      dispatch(setFormat(""));
     }
-  }, []);
+
+    console.log(urlEntry)
+    if (urlEntry !== "" && urlEntry !== null) {
+      dispatch(setEntry(urlEntry === "true" ? true : false));
+    } else {
+      dispatch(setEntry(""));
+    }
+  }, [searchParams, dispatch]);
 
   useEffect(() => {
     fetchEvents(1, false);
-  }, [filter.format]);
+  }, [filter.format, filter.entry]);
 
   const { ref, inView } = useInView({
     threshold: 0.4,

@@ -1,25 +1,36 @@
-import { setFormat } from "@/store/slices/filterSlice";
+import { setEntry, setFormat } from "@/store/slices/filterSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
 
-export default function EventFilterBar({event, pagination}) {
-  const dispatch = useDispatch()
-  const filters = useSelector((state) => state.filters)
+export default function EventFilterBar({ events, pagination }) {
+  const dispatch = useDispatch();
+  const filters = useSelector((state) => state.filters);
 
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  function handleFormat(format) {
-    dispatch(setFormat(format));
-    const params = new URLSearchParams();
-    if(format) {
-      params.set("format" , format);
-    } else {
-      params.delete("format")
-    }
+  function updateParams(update) {
+    const params = new URLSearchParams(searchParams);
+    Object.entries(update).forEach(([key, val]) => {
+      if (val !== undefined && val !== "" && val !== null) {
+        params.set(key, val);
+      } else {
+        params.delete(key);
+      }
+    });
     setSearchParams(params);
   }
 
-  const activeFormat = searchParams.get("format") || filters.format
+  function handleFormat(format) {
+    dispatch(setFormat(format));
+    updateParams({ format });
+  }
+
+  function handleEntry(entry) {
+    dispatch(setEntry(entry));
+    updateParams({ entry });
+  }
+
+  const activeFormat = searchParams.get("format") || filters.format;
 
   return (
     <div className="space-y-4">
@@ -130,9 +141,18 @@ export default function EventFilterBar({event, pagination}) {
 
       {/* Categories horizontal pill bar */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        {["", "Technology & AI", "Live Music & Concerts", "Startups & Venture Capital", "Fitness & Marathons", "Arts & Culture", "Workshops & Masterclasses"].map((c, i) => (
+        {[
+          "",
+          "Technology & AI",
+          "Live Music & Concerts",
+          "Startups & Venture Capital",
+          "Fitness & Marathons",
+          "Arts & Culture",
+          "Workshops & Masterclasses",
+        ].map((c, i) => (
           <button
             type="button"
+            key={i}
             className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-[#1a1a1a] text-white shadow-sm"
           >
             <span>{c ? c : "All Disciplines"}</span>
@@ -141,7 +161,7 @@ export default function EventFilterBar({event, pagination}) {
             </span>
           </button>
         ))}
-        
+
         {/* <button
           type="button"
           className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
@@ -214,8 +234,8 @@ export default function EventFilterBar({event, pagination}) {
               type="button"
               className={`px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer ${
                 activeFormat === f
-                ? "bg-stone-800 text-white border-stone-800"
-                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                  ? "bg-stone-800 text-white border-stone-800"
+                  : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
               }`}
             >
               {f ? f : "All Formats"}
@@ -224,30 +244,41 @@ export default function EventFilterBar({event, pagination}) {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-stone-700">Admission:</span>
-          {["", "Free" , "Paid"].map((p, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => handleFormat(p)}
-              className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-stone-800 text-white border-stone-800"
-            >
-              {p ? p : "All"}
-            </button>
-          ))}
-
-          {/* <button
+          <span className="font-semibold text-stone-700">Entry:</span>
+          <button
             type="button"
-            className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            onClick={() => handleEntry("")}
+            className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+              filters.entry === "" || null
+                ? "bg-stone-800 text-white border-stone-800"
+                : "bg-white border-[#DDD9CE] text-stone-600"
+            }`}
+          >
+            All
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleEntry(false)}
+            className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+              filters.entry === false
+                ? "bg-emerald-700 text-white border-emerald-700"
+                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            }`}
           >
             Free
           </button>
           <button
             type="button"
-            className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            onClick={() => handleEntry(true)}
+            className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+              filters.entry === true
+                ? "bg-stone-800 text-white border-stone-800"
+                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            }`}
           >
             Paid
-          </button> */}
+          </button>
         </div>
       </div>
     </div>
