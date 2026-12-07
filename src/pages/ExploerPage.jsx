@@ -2,7 +2,7 @@ import Skeleton from "@/components/common/Skeleton";
 import EventCard from "@/components/events/EventCard";
 import EventFilterBar from "@/components/events/EventFilterBar";
 import api from "@/lib/axios";
-import { setEntry, setFormat } from "@/store/slices/filterSlice";
+import { setisPaid, setFormat } from "@/store/slices/filterSlice";
 import { useRef } from "react";
 import { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
@@ -25,71 +25,66 @@ export default function ExplorePage() {
   const dispatch = useDispatch();
   const activeRequestId = useRef(0);
 
-  
-async function fetchEvents(page = 1, append = false) {
-  const thisRequestId = ++activeRequestId.current;
+  async function fetchEvents(page = 1, append = false) {
+    const thisRequestId = ++activeRequestId.current;
 
-  if (page === 1) {
-    setIsLoading(true);
-  } else {
-    setIsMoreLoading(true);
-  }
+    if (page === 1) {
+      setIsLoading(true);
+    } else {
+      setIsMoreLoading(true);
+    }
 
-  const params = new URLSearchParams();
+    const params = new URLSearchParams();
 
-  params.set("page", String(page));
+    params.set("page", String(page));
 
-  if (filter.format) {
-    params.set("format", filter.format);
-  }
+    if (filter.format) {
+      params.set("format", filter.format);
+    }
 
-  if (filter.entry !== "" && filter.entry !== null && filter.entry !== undefined) {
-    params.set("entry", String(filter.entry));
-  }
+    if (
+      filter.isPaid !== "" &&
+      filter.isPaid !== null &&
+      filter.isPaid !== undefined
+    ) {
+      params.set("isPaid", String(filter.isPaid));
+    }
 
-  try {
-  const response = await api.get(
-    `/api/events?${params.toString()}`
-  );
+    try {
+      const response = await api.get(`/api/events?${params.toString()}`);
 
-  console.log("FULL API RESPONSE:", response);
-  console.log("RESPONSE DATA:", response.data);
+      console.log("FULL API RESPONSE:", response);
+      console.log("RESPONSE DATA:", response.data);
 
-  if (thisRequestId !== activeRequestId.current) {
-    return;
-  }
+      if (thisRequestId !== activeRequestId.current) {
+        return;
+      }
 
-  const { data: eventData, pagination } = response;
+      const { data: eventData, pagination } = response;
 
-  console.log("EVENT DATA:", eventData);
-  console.log("PAGINATION:", pagination);
+      console.log("EVENT DATA:", eventData);
+      console.log("PAGINATION:", pagination);
 
-  if (append) {
-    setEvents((prev) => [...prev, ...eventData]);
-  } else {
-    setEvents(eventData);
-  }
+      if (append) {
+        setEvents((prev) => [...prev, ...eventData]);
+      } else {
+        setEvents(eventData);
+      }
 
-  setPagination(pagination);
-} catch (error) {
-  console.log(error);
-} finally {
-    if (thisRequestId === activeRequestId.current) {
-      setIsLoading(false);
-      setIsMoreLoading(false);
+      setPagination(pagination);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      if (thisRequestId === activeRequestId.current) {
+        setIsLoading(false);
+        setIsMoreLoading(false);
+      }
     }
   }
-}
-
-
-  // useEffect(() => {
-  //   console.log("Entry filter:", filter.entry);
-  //   console.log("Entry type:", typeof filter.entry);
-  // }, [filter.entry]);
 
   useEffect(() => {
     const urlFormat = searchParams.get("format");
-    const urlEntry = searchParams.get("entry");
+    const urlisPaid = searchParams.get("isPaid");
 
     if (urlFormat) {
       dispatch(setFormat(urlFormat));
@@ -97,17 +92,17 @@ async function fetchEvents(page = 1, append = false) {
       dispatch(setFormat(""));
     }
 
-    console.log(urlEntry)
-    if (urlEntry !== "" && urlEntry !== null) {
-      dispatch(setEntry(urlEntry === "true" ? true : false));
+    console.log(urlisPaid);
+    if (urlisPaid !== "" && urlisPaid !== null) {
+      dispatch(setisPaid(urlisPaid === "true" ? true : false));
     } else {
-      dispatch(setEntry(""));
+      dispatch(setisPaid(""));
     }
   }, [searchParams, dispatch]);
 
   useEffect(() => {
     fetchEvents(1, false);
-  }, [filter.format, filter.entry]);
+  }, [filter.format, filter.isPaid]);
 
   const { ref, inView } = useInView({
     threshold: 0.4,

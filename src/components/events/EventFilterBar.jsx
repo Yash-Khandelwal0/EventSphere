@@ -1,4 +1,4 @@
-import { setEntry, setFormat } from "@/store/slices/filterSlice";
+import { setisPaid, setFormat } from "@/store/slices/filterSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
 
@@ -25,9 +25,9 @@ export default function EventFilterBar({ events, pagination }) {
     updateParams({ format });
   }
 
-  function handleEntry(entry) {
-    dispatch(setEntry(entry));
-    updateParams({ entry });
+  function handleisPaid(isPaid) {
+    dispatch(setisPaid(isPaid));
+    updateParams({ isPaid });
   }
 
   const activeFormat = searchParams.get("format") || filters.format;
@@ -244,12 +244,12 @@ export default function EventFilterBar({ events, pagination }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-stone-700">Entry:</span>
+          <span className="font-semibold text-stone-700">isPaid:</span>
           <button
             type="button"
-            onClick={() => handleEntry("")}
+            onClick={() => handleisPaid("")}
             className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-              filters.entry === "" || null
+              filters.isPaid === "" || null
                 ? "bg-stone-800 text-white border-stone-800"
                 : "bg-white border-[#DDD9CE] text-stone-600"
             }`}
@@ -259,9 +259,9 @@ export default function EventFilterBar({ events, pagination }) {
 
           <button
             type="button"
-            onClick={() => handleEntry(false)}
+            onClick={() => handleisPaid(false)}
             className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-              filters.entry === false
+              filters.isPaid === false
                 ? "bg-emerald-700 text-white border-emerald-700"
                 : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
             }`}
@@ -270,9 +270,9 @@ export default function EventFilterBar({ events, pagination }) {
           </button>
           <button
             type="button"
-            onClick={() => handleEntry(true)}
+            onClick={() => handleisPaid(true)}
             className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-              filters.entry === true
+              filters.isPaid === true
                 ? "bg-stone-800 text-white border-stone-800"
                 : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
             }`}

@@ -6,18 +6,18 @@ const filterSlice = createSlice({
     search: "",
     category: "",
     format: "",
-    entry: "",
+    isPaid: "",
   },
   reducers: {
     setFormat(state, action) {
         state.format = action.payload
     },
-    setEntry(state, action) {
-      state.entry = action.payload
+    setisPaid(state, action) {
+      state.isPaid = action.payload
     },
   },
 });
 
-export const {setFormat, setEntry} = filterSlice.actions;
+export const {setFormat, setisPaid} = filterSlice.actions;
 
 export default filterSlice.reducer;
