@@ -19,7 +19,6 @@ const favoriteSlice = createSlice({
       } else {
         state.items.push(event);
       }
-      //   console.log(isEventExisted);
 
       localStorage.setItem("eventsphere-favorites", JSON.stringify(state.items))
     },

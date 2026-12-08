@@ -1,13 +1,11 @@
 import Skeleton from "@/components/common/Skeleton";
 import EventCard from "@/components/events/EventCard";
-import EventFilterBar from "@/components/events/EventFilterBar";
+import { EventFilterBar } from "@/components/events/EventFilterBar";
+import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
-import { setisPaid, setFormat } from "@/store/slices/filterSlice";
 import { useRef } from "react";
 import { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
-import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router";
 
 export default function ExplorePage() {
   const [events, setEvents] = useState([]);
@@ -19,11 +17,8 @@ export default function ExplorePage() {
     hasMore: false,
   });
 
-  const filter = useSelector((state) => state.filters);
-
-  const [searchParams, setSearchParams] = useSearchParams();
-  const dispatch = useDispatch();
   const activeRequestId = useRef(0);
+  const { filters, apiQueryString } = useEventFilters();
 
   async function fetchEvents(page = 1, append = false) {
     const thisRequestId = ++activeRequestId.current;
@@ -34,36 +29,16 @@ export default function ExplorePage() {
       setIsMoreLoading(true);
     }
 
-    const params = new URLSearchParams();
-
-    params.set("page", String(page));
-
-    if (filter.format) {
-      params.set("format", filter.format);
-    }
-
-    if (
-      filter.isPaid !== "" &&
-      filter.isPaid !== null &&
-      filter.isPaid !== undefined
-    ) {
-      params.set("isPaid", String(filter.isPaid));
-    }
+    let str = `${apiQueryString()}&page=${page}`
 
     try {
-      const response = await api.get(`/api/events?${params.toString()}`);
-
-      console.log("FULL API RESPONSE:", response);
-      console.log("RESPONSE DATA:", response.data);
+      const response = await api.get(`/api/events?${str}`);
 
       if (thisRequestId !== activeRequestId.current) {
-        return;
+        return; 
       }
 
       const { data: eventData, pagination } = response;
-
-      console.log("EVENT DATA:", eventData);
-      console.log("PAGINATION:", pagination);
 
       if (append) {
         setEvents((prev) => [...prev, ...eventData]);
@@ -83,26 +58,8 @@ export default function ExplorePage() {
   }
 
   useEffect(() => {
-    const urlFormat = searchParams.get("format");
-    const urlisPaid = searchParams.get("isPaid");
-
-    if (urlFormat) {
-      dispatch(setFormat(urlFormat));
-    } else {
-      dispatch(setFormat(""));
-    }
-
-    console.log(urlisPaid);
-    if (urlisPaid !== "" && urlisPaid !== null) {
-      dispatch(setisPaid(urlisPaid === "true" ? true : false));
-    } else {
-      dispatch(setisPaid(""));
-    }
-  }, [searchParams, dispatch]);
-
-  useEffect(() => {
     fetchEvents(1, false);
-  }, [filter.format, filter.isPaid]);
+  }, [filters]);
 
   const { ref, inView } = useInView({
     threshold: 0.4,
