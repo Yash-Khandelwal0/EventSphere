@@ -29,7 +29,8 @@ export default function ExplorePage() {
       setIsMoreLoading(true);
     }
 
-    let str = `${apiQueryString()}&page=${page}`
+    // let str = `${apiQueryString()}&page=${page}`;
+    let str = [`${apiQueryString()}` , `page=${page}`].filter(Boolean).join("&")
 
     try {
       const response = await api.get(`/api/events?${str}`);
