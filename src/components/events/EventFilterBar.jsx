@@ -1,5 +1,7 @@
+import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
+import { Search, ShowerHead } from "lucide-react";
 import { memo } from "react";
 import { useMemo } from "react";
 import { useEffect, useState } from "react";
@@ -8,6 +10,9 @@ export const EventFilterBar = memo(() => {
   const { updateParams, filters } = useEventFilters();
   const [categories, setCategories] = useState([]);
   const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
+  const [searchVal , setSearchVal] = useState(filters.search);
+  const debouncedValue = useDebounce(searchVal , 1000);
+  console.log(searchVal, debouncedValue)  
 
   function handleFormat(format) {
     updateParams({ format });
@@ -15,6 +20,11 @@ export const EventFilterBar = memo(() => {
 
   function handleisPaid(isPaid) {
     updateParams({ isPaid });
+  }
+
+  function handleSearch(e) {
+    e.preventDefault()
+    updateParams({ search: debouncedValue.trim() });
   }
 
   async function fetchCategories() {
@@ -25,6 +35,13 @@ export const EventFilterBar = memo(() => {
     } catch (error) {}
     setIsCategoriesLoading(false);
   }
+
+  useEffect(() => {
+    const trimmedValue = searchVal.trim();
+    if(trimmedValue !== filters.search) {
+      updateParams({search: trimmedValue})
+    }
+  }, [debouncedValue, filters.search])
 
   useEffect(() => {
     fetchCategories();
@@ -46,11 +63,10 @@ export const EventFilterBar = memo(() => {
       <div className="bg-white rounded-2xl border border-[#EBE8DF] p-3 shadow-subtle flex flex-col md:flex-row items-stretch md:items-center gap-3">
         {/* Search Input */}
         <div className="relative flex-1">
-          <span className="text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs">
-            🔍
-          </span>
-          <form>
+          <Search className="text-stone-400 w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"/>
+          <form onSubmit={handleSearch}>
             <input
+              onChange={(e) => setSearchVal(e.target.value)}
               type="text"
               name="search"
               placeholder="Search by topic, category, artist, city, or venue..."
