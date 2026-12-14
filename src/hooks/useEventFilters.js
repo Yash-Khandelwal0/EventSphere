@@ -41,7 +41,7 @@ export function useEventFilters() {
       params.set("category", filters.category);
     }
 
-    if (filters.handleSearch) {
+    if (filters.search) {
       params.set("search", filters.search);
     }
     return params.toString();
