@@ -1,21 +1,43 @@
 import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
-import { Search, ShowerHead, X } from "lucide-react";
+import {
+  Calendar,
+  ChevronDown,
+  MapPin,
+  Search,
+  ShowerHead,
+  X,
+} from "lucide-react";
 import { memo } from "react";
 import { useMemo } from "react";
 import { useEffect, useState } from "react";
+
+const CITIES = [
+  "All",
+  "Bengaluru",
+  "Mumbai",
+  "Delhi NCR",
+  "Pune",
+  "Hyderabad",
+  "Jaipur",
+  "Goa",
+  "Kolkata",
+  "Ahmedabad",
+  "Chennai",
+  "Chandigarh",
+];
 
 export const EventFilterBar = memo(() => {
   const { updateParams, filters } = useEventFilters();
   const [categories, setCategories] = useState([]);
   const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
-  const [searchVal , setSearchVal] = useState(filters.search);
-  const debouncedValue = useDebounce(searchVal , 1000);
-  console.log(searchVal, debouncedValue)  
+  const [searchVal, setSearchVal] = useState(filters.search);
+  const debouncedValue = useDebounce(searchVal, 1000);
+  // console.log(searchVal, debouncedValue)
 
   const isDebouncing = searchVal.trim() !== filters.search.trim();
-  console.log(isDebouncing)
+  // console.log(isDebouncing)
 
   function handleFormat(format) {
     updateParams({ format });
@@ -26,13 +48,17 @@ export const EventFilterBar = memo(() => {
   }
 
   function handleSearch(e) {
-    e.preventDefault()
+    e.preventDefault();
     updateParams({ search: debouncedValue.trim() });
+  }
+
+  function handleChangeCity(city) {
+    updateParams({ city: city === "All" ? "" : city });
   }
 
   function clearSearch() {
     setSearchVal("");
-    updateParams({ search: ""});
+    updateParams({ search: "" });
   }
 
   async function fetchCategories() {
@@ -46,10 +72,10 @@ export const EventFilterBar = memo(() => {
 
   useEffect(() => {
     const trimmedValue = searchVal.trim();
-    if(trimmedValue !== filters.search) {
-      updateParams({search: trimmedValue})
+    if (trimmedValue !== filters.search) {
+      updateParams({ search: trimmedValue });
     }
-  }, [debouncedValue, filters.search])
+  }, [debouncedValue, filters.search]);
 
   useEffect(() => {
     fetchCategories();
@@ -71,7 +97,7 @@ export const EventFilterBar = memo(() => {
       <div className="bg-white rounded-2xl border border-[#EBE8DF] p-3 shadow-subtle flex flex-col md:flex-row items-stretch md:items-center gap-3">
         {/* Search Input */}
         <div className="relative flex-1">
-          <Search className="text-stone-400 w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"/>
+          <Search className="text-stone-400 w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs" />
           <form onSubmit={handleSearch}>
             <input
               onChange={(e) => setSearchVal(e.target.value)}
@@ -98,46 +124,39 @@ export const EventFilterBar = memo(() => {
               </button>
             )}
           </div>
-
-
         </div>
 
         {/* City Filter */}
         <div className="relative min-w-37.5">
-          <span className="text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs">
-            📍
-          </span>
+          <MapPin className="text-stone-400 h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
           <select
+            value={filters.city}
+            onChange={(e) => handleChangeCity(e.target.value)}
             name="city"
             className="w-full pl-8 pr-7 py-2 text-xs font-medium rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:border-[#E65100] outline-none text-stone-800 appearance-none cursor-pointer"
           >
-            <option value="All">All Locations</option>
-            <option value="Bengaluru">Bengaluru</option>
-            <option value="Mumbai">Mumbai</option>
-            <option value="Delhi NCR">Delhi NCR</option>
-            <option value="Pune">Pune</option>
-            <option value="Hyderabad">Hyderabad</option>
-            <option value="Jaipur">Jaipur</option>
-            <option value="Goa">Goa</option>
-            <option value="Kolkata">Kolkata</option>
-            <option value="Ahmedabad">Ahmedabad</option>
-            <option value="Chennai">Chennai</option>
-            <option value="Chandigarh">Chandigarh</option>
+            {CITIES.map((city, i) => (
+              <option value={city}>
+                {city === "All" ? "All locations" : city}
+              </option>
+            ))}
+
+            {!CITIES.includes(filters.city) && (
+              <option value={filters.city}>{filters.city}</option>
+            )}
           </select>
-          <span className="text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs">
-            ▼
-          </span>
+          <ChevronDown className="text-stone-400 h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
         </div>
 
         {/* Date Filter */}
-        <div className="relative">
+        <div className="relative min-w-35">
           <button
             type="button"
-            className="flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl border transition-all cursor-pointer select-none bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
+            className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl border transition-all cursor-pointer select-none bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
           >
-            <span>📅</span>
+            <Calendar className="h-4 w-4" />
             <span>Filter by Date</span>
-            <span className="text-stone-400 text-xs">▼</span>
+            <ChevronDown className="text-stone-400 h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
           </button>
         </div>
 
@@ -153,9 +172,7 @@ export const EventFilterBar = memo(() => {
             <option value="price_desc">Price: High to Low</option>
             <option value="title_asc">Title: A – Z</option>
           </select>
-          <span className="text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs">
-            ▼
-          </span>
+          <ChevronDown className="text-stone-400 h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
         </div>
 
         {/* Reset Filters CTA */}
